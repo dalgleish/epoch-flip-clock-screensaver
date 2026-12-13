@@ -21,6 +21,8 @@ Pass = `BUILD SUCCEEDED`, zero warnings. Check: `codesign -dv` → `Signature=ad
 - `killall legacyScreenSaver` after every reinstall: host process caches the loaded bundle, so skipping it tests the old build.
 - `log` is shadowed in zsh → use `/usr/bin/log stream ...`.
 - JS timers run in `com.apple.WebKit.WebContent`, not `legacyScreenSaver` → check that process for leaked CPU after the saver stops.
+- `killall legacyScreenSaver` → `WallpaperAgent` respawns host, starts + invalidates an Epoch instance within ~15 ms, page never closes → one orphan `WebContent` at ~5% CPU (occlusion SPI off, so WebKit no longer suspends it). Another kill makes a new orphan. Ignore its PID in CPU check (note `WebContent` PIDs before starting saver); log out to clear. Normal saver stop closes page correctly.
+- Password required on wake (user setting) → saver keeps running behind unlock prompt; stop happens only after unlock. Time CPU check from `-[ScreenSaverDaemon _screenSaverStop] | enter` in `loginwindow` log, not from mouse movement.
 - Computer use needs Accessibility permission; on macOS 27 the list is System Settings > Privacy & Security > "Device Control and Data Access".
 
 ## Known workaround: WebKit occlusion
