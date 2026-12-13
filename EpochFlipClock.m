@@ -20,6 +20,8 @@ static NSString * const epochFlipClockModule = @"com.epochflipclock";
     NSURL* webviewDirURL = [[NSBundle bundleForClass:self.class].resourceURL URLByAppendingPathComponent:@"Webview" isDirectory:YES];
 
     WKWebView* webView = [[WKWebView alloc] initWithFrame:NSMakeRect(0, 0, frame.size.width, frame.size.height)];
+    // Private WebKit SPI: macOS 27 reports the saver window as occluded, so WebKit suspends the page after ~3 s (grey screen).
+    [webView setValue:@NO forKey:@"windowOcclusionDetectionEnabled"];
     [webView loadFileURL:[webviewDirURL URLByAppendingPathComponent:@"index.html"] allowingReadAccessToURL:webviewDirURL];
     
     // Show on screens based on preferences
