@@ -17,11 +17,10 @@ static NSString * const epochFlipClockModule = @"com.epochflipclock";
         nil]];
     
     // Webview
-    NSURL* indexHTMLDocumentURL = [NSURL URLWithString:[[[NSURL fileURLWithPath:[[NSBundle bundleForClass:self.class].resourcePath stringByAppendingString:@"/Webview/index.html"] isDirectory:NO] description] stringByAppendingFormat:@"?screensaver=1%@", self.isPreview ? @"&is_preview=1" : @""]];
+    NSURL* webviewDirURL = [[NSBundle bundleForClass:self.class].resourceURL URLByAppendingPathComponent:@"Webview" isDirectory:YES];
 
-    WebView* webView = [[WebView alloc] initWithFrame:NSMakeRect(0, 0, frame.size.width, frame.size.height)];
-    webView.drawsBackground = NO; // Avoids a "white flash" just before the index.html file has loaded
-    [webView.mainFrame loadRequest:[NSURLRequest requestWithURL:indexHTMLDocumentURL cachePolicy:NSURLRequestUseProtocolCachePolicy timeoutInterval:30.0]];
+    WKWebView* webView = [[WKWebView alloc] initWithFrame:NSMakeRect(0, 0, frame.size.width, frame.size.height)];
+    [webView loadFileURL:[webviewDirURL URLByAppendingPathComponent:@"index.html"] allowingReadAccessToURL:webviewDirURL];
     
     // Show on screens based on preferences
     NSArray* screens = [NSScreen screens];
@@ -70,7 +69,7 @@ static NSString * const epochFlipClockModule = @"com.epochflipclock";
     
     if (!configSheet)
     {
-        if (![NSBundle loadNibNamed:@"ConfigureSheet" owner:self])
+        if (![[NSBundle bundleForClass:self.class] loadNibNamed:@"ConfigureSheet" owner:self topLevelObjects:nil])
         {
             NSLog( @"Failed to load configure sheet." );
         }
@@ -83,7 +82,7 @@ static NSString * const epochFlipClockModule = @"com.epochflipclock";
 
 - (IBAction)cancelClick:(id)sender
 {
-    [[NSApplication sharedApplication] endSheet:configSheet];
+    [[configSheet sheetParent] endSheet:configSheet];
 }
 
 - (IBAction) okClick: (id)sender
@@ -99,13 +98,7 @@ static NSString * const epochFlipClockModule = @"com.epochflipclock";
     [defaults synchronize];
     
     // Close the sheet
-    [[NSApplication sharedApplication] endSheet:configSheet];
-}
-
-#pragma mark - WebFrameLoadDelegate
-
-- (void)webView:(WebView *)sender didFailLoadWithError:(NSError *)error forFrame:(WebFrame *)frame {
-    NSLog(@"%@ error=%@", NSStringFromSelector(_cmd), error);
+    [[configSheet sheetParent] endSheet:configSheet];
 }
 
 #pragma mark Focus Overrides
